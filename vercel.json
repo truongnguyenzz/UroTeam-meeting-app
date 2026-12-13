@@ -10,6 +10,7 @@
     },
     "backend": {
       "root": ".",
+      "framework": "fastapi",
       "entrypoint": "api/index.py",
       "functions": {
         "api/index.py": {
