@@ -1,0 +1,50 @@
+# ==============================================================================
+# BSR-MEETING AI - AI Engine Configuration (Plug & Play)
+# ==============================================================================
+
+execution_mode: hybrid_local_first  # strict_offline | hybrid_local_first | gemini_first
+
+audio:
+  target_sample_rate: 16000
+  target_channels: 1
+  denoise: true
+  trim_silence: true
+
+stt:
+  engine: faster-whisper
+  model_size: small          # tiny | base | small | medium | large-v3
+  device: cpu                # cpu | cuda
+  compute_type: int8         # int8 | float16 | float32
+  language: vi
+  beam_size: 5
+  vad_filter: true
+  model_dir: ./ai_engine/models_weights/whisper
+  gemini_audio_fallback: true  # Cho phép dùng Gemini failover nếu local Whisper chưa tải model
+
+diarization:
+  engine: pyannote-with-local-fallback
+  pyannote_model: pyannote/speaker-diarization-3.1
+  min_speakers: 1
+  max_speakers: 10
+  voiceprint_similarity_threshold: 0.72
+
+llm:
+  temperature: 0.2
+  max_tokens: 4096
+  providers:
+    local_ollama:
+      enabled: true
+      base_url: http://localhost:11434
+      model: qwen2.5:7b-instruct
+      timeout_seconds: 90
+    gemini_failover:
+      enabled: true
+      shared_model: gemini-3.5-flash-lite
+      timeout_seconds: 45
+      slots:
+        - id: gemini_api_1
+          label: "Gemini API #1 (Primary Failover)"
+          env_var: GEMINI_API_KEY_1
+        - id: gemini_api_2
+          label: "Gemini API #2 (Secondary Failover)"
+          env_var: GEMINI_API_KEY_2
